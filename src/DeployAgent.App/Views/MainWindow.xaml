@@ -1,0 +1,215 @@
+<Window x:Class="DeployAgent.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:DeployAgent.App.Services"
+        Title="GenixDeploy" Width="1240" Height="720" MinWidth="1080" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <Window.InputBindings>
+    <KeyBinding Key="Left" Modifiers="Alt" Command="{Binding GoBackCommand}" />
+  </Window.InputBindings>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Rectangle Grid.RowSpan="3" Fill="{DynamicResource B.Window}" IsHitTestVisible="False" />
+    <Rectangle Grid.RowSpan="3" Fill="{DynamicResource B.Glow}" IsHitTestVisible="False" />
+
+    <!-- Top bar: navigation and notifications -->
+    <Border Style="{StaticResource Panel}" Margin="16,12,16,0" Padding="14,8">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal">
+          <Image Source="{StaticResource Logo}" Width="26" Height="26" Margin="0,0,10,0" />
+          <TextBlock Style="{StaticResource Text}" Text="GenixDeploy" FontSize="17" FontWeight="SemiBold" />
+        </StackPanel>
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding Items}" Focusable="False" AutomationProperties.Name="Main navigation">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Content="{Binding Label}" Command="{Binding OpenCommand}" Margin="4,0" AutomationProperties.Name="{Binding Label}">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource FlatButton}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource B.Text}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="Background" Value="{DynamicResource B.Raised}" />
+                        <Setter Property="AutomationProperties.ItemStatus" Value="Current page" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid Grid.Column="2" HorizontalAlignment="Right" DataContext="{Binding Notifications}">
+          <ToggleButton x:Name="Bell" IsChecked="{Binding IsOpen}" Padding="8" AutomationProperties.Name="{Binding BellText}" ToolTip="{Binding BellText}">
+            <ToggleButton.Style>
+              <Style TargetType="ToggleButton" BasedOn="{StaticResource BaseButton}">
+                <Style.Triggers>
+                  <!-- Otherwise a click on the open bell closes the list and opens it again. -->
+                  <DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="IsHitTestVisible" Value="False" /></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </ToggleButton.Style>
+            <TextBlock Style="{StaticResource Icon}" Text="&#xEA8F;" />
+          </ToggleButton>
+          <Border Background="{DynamicResource B.Badge}" CornerRadius="8" MinWidth="16" Height="16" Padding="4,0" Margin="0,-5,-6,0"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False"
+                  Visibility="{Binding HasUnread, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{Binding UnreadCount}" Foreground="White" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <Popup IsOpen="{Binding IsOpen}" PlacementTarget="{Binding ElementName=Bell}" Placement="Bottom" VerticalOffset="8" HorizontalOffset="-320"
+                 StaysOpen="False" AllowsTransparency="True">
+            <Border Style="{StaticResource Panel}" Background="{DynamicResource B.Raised}" Width="360" MaxHeight="420" Padding="16,12">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                  <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="Clear" Command="{Binding ClearCommand}" />
+                  <TextBlock Style="{StaticResource SectionTitle}" Text="Notifications" Margin="0" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Help}" Text="Nothing new." Margin="0,4,0,8"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <DockPanel Margin="0,8" AutomationProperties.Name="{Binding AccessibleText}">
+                          <TextBlock Style="{StaticResource KindIcon}" Margin="0,2,12,0" VerticalAlignment="Top" />
+                          <TextBlock DockPanel.Dock="Right" Style="{StaticResource Mono}" Text="{Binding TimeText}" VerticalAlignment="Top" Margin="8,2,0,0" />
+                          <StackPanel>
+                            <TextBlock Style="{StaticResource Text}" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource Help}" Text="{Binding Detail}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Popup>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Main content area: every screen opens here -->
+    <Grid Grid.Row="1" Margin="16,16,16,12">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="4,0,4,16" Visibility="{Binding CurrentPage.ShowsHeading, Converter={StaticResource BoolToVisibility}}">
+          <Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" Command="{Binding GoBackCommand}" Margin="0,0,12,0"
+                  AutomationProperties.Name="Back" ToolTip="Back (Alt+Left)"
+                  Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" />
+          </Button>
+          <ContentControl DockPanel.Dock="Right" Content="{Binding CurrentPage.Action}" Focusable="False" VerticalAlignment="Center" Margin="16,0,0,0">
+            <ContentControl.ContentTemplate>
+              <DataTemplate>
+                <Button x:Name="ActionButton" Style="{StaticResource PrimaryButton}" Content="{Binding Label}" Command="{Binding Command}" />
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter TargetName="ActionButton" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
+          <TextBlock Style="{StaticResource PageTitle}" Text="{Binding CurrentPage.Title}" VerticalAlignment="Center" />
+        </DockPanel>
+        <ContentControl Content="{Binding CurrentPage}" Focusable="False" />
+      </DockPanel>
+
+      <ItemsControl ItemsSource="{Binding Notifications.Toasts}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="340" Margin="12"
+                    Focusable="False" AutomationProperties.Name="New notifications">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource Panel}" Background="{DynamicResource B.Raised}" Padding="14,12" Margin="0,8,0,0">
+              <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" /></Border.Effect>
+              <DockPanel>
+                <TextBlock Style="{StaticResource KindIcon}" Margin="0,0,14,0" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Padding="6" Margin="8,0,0,0" VerticalAlignment="Center"
+                        AutomationProperties.Name="{Binding Title, StringFormat=Dismiss {0}}" CommandParameter="{Binding}"
+                        Command="{Binding DataContext.Notifications.DismissCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="11" />
+                </Button>
+                <StackPanel>
+                  <TextBlock Style="{StaticResource Text}" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"
+                             AutomationProperties.Name="{Binding AccessibleText}" AutomationProperties.LiveSetting="Polite" s:Behaviors.AnnounceOnLoad="True" />
+                  <TextBlock Style="{StaticResource Mono}" Text="{Binding Detail}" TextWrapping="Wrap" MaxHeight="68" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+
+    <!-- Status bar: overall status, process states and clocks -->
+    <Border Grid.Row="2" Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.Border}" BorderThickness="0,1,0,0" Padding="20,7">
+      <DockPanel DataContext="{Binding Status}" LastChildFill="False">
+        <StackPanel Orientation="Horizontal" AutomationProperties.Name="Status">
+          <Ellipse Width="8" Height="8" Margin="0,1,8,0" VerticalAlignment="Center">
+            <Ellipse.Style>
+              <Style TargetType="Ellipse">
+                <Setter Property="Fill" Value="{DynamicResource B.Info}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding OverallState}" Value="Passed"><Setter Property="Fill" Value="{DynamicResource B.Success}" /></DataTrigger>
+                  <DataTrigger Binding="{Binding OverallState}" Value="Warning"><Setter Property="Fill" Value="{DynamicResource B.Warning}" /></DataTrigger>
+                  <DataTrigger Binding="{Binding OverallState}" Value="Failed"><Setter Property="Fill" Value="{DynamicResource B.Error}" /></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Ellipse.Style>
+          </Ellipse>
+          <TextBlock Style="{StaticResource Text}" Text="{Binding OverallText}" FontSize="12.5" Margin="0,0,20,0" />
+          <ItemsControl ItemsSource="{Binding Processes}" Focusable="False" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0" ToolTip="{Binding Help}">
+                  <TextBlock Style="{StaticResource Help}" Text="{Binding Name}" FontSize="12.5" Margin="0,0,6,0" />
+                  <TextBlock Style="{StaticResource StateValue}" Text="{Binding Detail}" FontSize="12" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Style="{StaticResource Help}" Text="{Binding DeploymentText}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="NoWrap"
+                     TextTrimming="CharacterEllipsis" MaxWidth="170" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" ToolTip="All times are shown in this computer's time zone.">
+          <TextBlock Style="{StaticResource Help}" Text="This computer" FontSize="12.5" Margin="0,0,6,0" />
+          <TextBlock Style="{StaticResource Mono}" Text="{Binding LocalTime}" Foreground="{DynamicResource B.Text}" FontSize="12" />
+          <TextBlock Style="{StaticResource Help}" Text="No remote servers" FontSize="12.5" Margin="20,0,0,0"
+                     Visibility="{Binding HasNoServers, Converter={StaticResource BoolToVisibility}}" />
+          <ItemsControl ItemsSource="{Binding VisibleServers}" Focusable="False" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
+                  <TextBlock Style="{StaticResource Help}" Text="{Binding Name}" FontSize="12.5" Margin="0,0,6,0" MaxWidth="110" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Style="{StaticResource Mono}" Text="{Binding TimeText}" Foreground="{DynamicResource B.Text}" FontSize="12" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Style="{StaticResource Text}" Text="{Binding MoreServersText}" FontSize="12.5" Margin="20,0,0,0" Focusable="True"
+                     Visibility="{Binding HasMoreServers, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock.ToolTip>
+              <ItemsControl ItemsSource="{Binding Servers}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Margin="0,2"><Run Text="{Binding Name, Mode=OneWay}" />: <Run Text="{Binding TimeText, Mode=OneWay}" /></TextBlock>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </TextBlock.ToolTip>
+          </TextBlock>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Rectangle x:Name="Dim" Grid.RowSpan="3" Fill="{DynamicResource B.Dim}" Visibility="Collapsed" />
+  </Grid>
+</Window>

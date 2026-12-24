@@ -1,0 +1,47 @@
+<Application x:Class="DeployAgent.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DeployAgent.App.ViewModels"
+             xmlns:v="clr-namespace:DeployAgent.App.Views"
+             xmlns:t="clr-namespace:DeployAgent.Core.Targets;assembly=DeployAgent.Core"
+             ThemeMode="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Themes/Palette.Dark.xaml" />
+        <ResourceDictionary Source="Themes/Styles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <DataTemplate DataType="{x:Type vm:FieldMessage}">
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{DynamicResource B.Warning}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsError}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource B.Error}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </DataTemplate>
+      <DataTemplate DataType="{x:Type t:ConnectionReport}"><v:ConnectionReportView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:HomeViewModel}"><v:HomeView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ProjectsViewModel}"><v:ProjectsView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:HistoryViewModel}"><v:HistoryView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ProjectStepContent}"><v:ProjectStepView DataContext="{Binding Form}" /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ServerStepContent}"><v:ServerStepView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:FilesViewModel}"><v:FilesView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:DatabaseFormViewModel}"><v:DatabaseStepView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ConnectionFormViewModel}"><v:ConnectionStepView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:WebsitesStepContent}"><v:WebsitesStepView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:SettingsStepContent}"><v:SettingsStepView DataContext="{Binding Form}" /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ReviewViewModel}"><v:ReviewView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:DeployViewModel}"><v:DeployView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ServersViewModel}"><v:ServersView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ServerViewModel}"><v:ServerView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:LogViewModel}"><v:LogView /></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

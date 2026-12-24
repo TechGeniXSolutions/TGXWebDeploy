@@ -1,0 +1,86 @@
+<UserControl x:Class="DeployAgent.App.Views.SettingsStepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="24,4,24,0">
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitle}" Text="Backend settings" Margin="0,0,0,2" />
+          <TextBlock Style="{StaticResource Help}" Margin="0,0,0,12"
+                     Text="These values replace the ones in appsettings.json. They are stored in IIS, stay in place for later deployments, and can be read by administrators of the server. Your published files are not changed." />
+          <Label Style="{StaticResource FormLabel}" Content="_Environment" Target="{Binding ElementName=EnvironmentNameBox}" />
+          <TextBox x:Name="EnvironmentNameBox" AutomationProperties.Name="Environment" Text="{Binding EnvironmentName, UpdateSourceTrigger=PropertyChanged}" />
+          <ContentControl Content="{Binding Messages[EnvironmentName]}" Focusable="False" />
+          <StackPanel Margin="0,12,0,0">
+            <ItemsControl ItemsSource="{Binding Settings}" Focusable="False" AutomationProperties.Name="Backend settings">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource B.Border}" BorderThickness="0,0,0,1" Padding="0,4">
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="Remove" CommandParameter="{Binding}"
+                              Command="{Binding DataContext.RemoveSettingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                      <TextBlock Style="{StaticResource Text}" Text="{Binding Key}" FontWeight="SemiBold" Margin="0,0,14,0" />
+                      <TextBlock Style="{StaticResource Mono}" Text="{Binding DisplayValue}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <ContentControl Content="{Binding Messages[Settings]}" Focusable="False" />
+          <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,8,0">
+              <Label Style="{StaticResource FormLabel}" Content="Se_tting name, such as Smtp:Host" Target="{Binding ElementName=NewKeyBox}" />
+              <TextBox x:Name="NewKeyBox" AutomationProperties.Name="Setting name" Text="{Binding NewKey, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="0,0,12,0">
+              <Label Style="{StaticResource FormLabel}" Content="Val_ue" />
+              <TextBox x:Name="NewValueBox" AutomationProperties.Name="Value" Text="{Binding NewValue, UpdateSourceTrigger=PropertyChanged}">
+                <TextBox.Style>
+                  <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                    <Style.Triggers><DataTrigger Binding="{Binding NewIsSecret}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                  </Style>
+                </TextBox.Style>
+              </TextBox>
+              <PasswordBox x:Name="NewSecretBox" AutomationProperties.Name="Secret value" PasswordChanged="OnSecretChanged"
+                           Visibility="{Binding NewIsSecret, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+            <CheckBox Grid.Column="2" Content="Secret" IsChecked="{Binding NewIsSecret}" VerticalAlignment="Bottom" Margin="0,0,12,2" Click="OnSecretClick"
+                      ToolTip="Stored encrypted on this computer and hidden everywhere" />
+            <Button Grid.Column="3" Style="{StaticResource SecondaryButton}" Content="Add" Command="{Binding AddSettingCommand}" Click="OnAddClick" VerticalAlignment="Bottom"
+                    AutomationProperties.Name="Add setting" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitle}" Text="Persistent folders" Margin="0,0,0,2" />
+          <TextBlock Style="{StaticResource Help}" Margin="0,0,0,8"
+                     Text="Folders where the backend writes files, such as uploads or logs. Their files survive new releases, and they are the only places where the backend can write." />
+          <ItemsControl ItemsSource="{Binding PersistentFolders}" Focusable="False" AutomationProperties.Name="Persistent folders">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource B.Border}" BorderThickness="0,0,0,1" Padding="0,4">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="Remove" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            AutomationProperties.Name="{Binding StringFormat=Remove {0}}" />
+                    <TextBlock Style="{StaticResource Text}" Text="{Binding}" />
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ContentControl Content="{Binding Messages[PersistentFolders]}" Focusable="False" />
+          <DockPanel Margin="0,10,0,0">
+            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Add" Command="{Binding AddFolderCommand}" Margin="8,0,0,0" AutomationProperties.Name="Add folder" />
+            <TextBox AutomationProperties.Name="Folder name" Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,35 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="B.Window" Color="#0A0C15" />
+  <SolidColorBrush x:Key="B.Surface" Color="#10131F" />
+  <SolidColorBrush x:Key="B.Raised" Color="#181C2C" />
+  <SolidColorBrush x:Key="B.Border" Color="#272C42" />
+  <SolidColorBrush x:Key="B.Text" Color="#F4F5FB" />
+  <SolidColorBrush x:Key="B.TextMuted" Color="#9CA3C2" />
+  <SolidColorBrush x:Key="B.Accent" Color="#A5ACF8" />
+  <SolidColorBrush x:Key="B.Hover" Color="#14FFFFFF" />
+  <SolidColorBrush x:Key="B.Selected" Color="#2A2F45" />
+  <SolidColorBrush x:Key="B.Success" Color="#4ADE80" />
+  <SolidColorBrush x:Key="B.Warning" Color="#FBBF24" />
+  <SolidColorBrush x:Key="B.Error" Color="#F88B8B" />
+  <SolidColorBrush x:Key="B.Info" Color="#6FA8FF" />
+  <SolidColorBrush x:Key="B.WarningRow" Color="#33FBBF24" />
+  <SolidColorBrush x:Key="B.ErrorRow" Color="#33F87171" />
+  <SolidColorBrush x:Key="B.Primary" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="B.OnPrimary" Color="#11131F" />
+  <SolidColorBrush x:Key="B.Switch" Color="#3B82F6" />
+  <SolidColorBrush x:Key="B.Badge" Color="#C02626" />
+  <SolidColorBrush x:Key="B.Dim" Color="#A6000000" />
+  <LinearGradientBrush x:Key="B.AccentGradient" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#A5B4FC" Offset="0" />
+    <GradientStop Color="#A78BFA" Offset="1" />
+  </LinearGradientBrush>
+  <RadialGradientBrush x:Key="B.Glow" Center="0,0" GradientOrigin="0,0" RadiusX="0.55" RadiusY="0.6">
+    <GradientStop Color="#665C5FA8" Offset="0" />
+    <GradientStop Color="#005C5FA8" Offset="1" />
+  </RadialGradientBrush>
+  <RadialGradientBrush x:Key="B.HeroGlow">
+    <GradientStop Color="#40565CC0" Offset="0" />
+    <GradientStop Color="#00565CC0" Offset="1" />
+  </RadialGradientBrush>
+</ResourceDictionary>

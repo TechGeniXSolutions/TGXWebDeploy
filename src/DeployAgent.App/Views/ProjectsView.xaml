@@ -1,0 +1,71 @@
+<UserControl x:Class="DeployAgent.App.Views.ProjectsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440"
+                  Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Foreground="{DynamicResource B.Text}" Text="No projects yet" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,8" />
+        <TextBlock Style="{StaticResource Help}" TextAlignment="Center"
+                   Text="A project remembers where your backend and frontend are deployed. Choose Create to add the first one." />
+      </StackPanel>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ItemsControl ItemsSource="{Binding Projects}" Focusable="False" Margin="0,0,8,0" AutomationProperties.Name="Projects">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Card}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Foreground="{DynamicResource B.Text}" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Style="{StaticResource Help}" Text="{Binding TargetText}" Margin="0,2,0,8" />
+                    <TextBlock Foreground="{DynamicResource B.Text}" Text="{Binding FrontendUrl, StringFormat=Frontend: {0}}" TextWrapping="Wrap" />
+                    <TextBlock Foreground="{DynamicResource B.Text}" Text="{Binding BackendUrl, StringFormat=Backend: {0}}" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                      <TextBlock Text="{Binding StatusGlyph}" Margin="0,0,8,0">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Status}" Value="Succeeded">
+                                <Setter Property="Foreground" Value="{DynamicResource B.Success}" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding Status}" Value="Failed">
+                                <Setter Property="Foreground" Value="{DynamicResource B.Error}" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding Status}" Value="Interrupted">
+                                <Setter Property="Foreground" Value="{DynamicResource B.Warning}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                      <TextBlock Foreground="{DynamicResource B.Text}" Text="{Binding StatusText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button Style="{StaticResource PrimaryButton}" Content="Deploy" Margin="0,0,8,0" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.DeployCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            AutomationProperties.Name="{Binding Name, StringFormat=Deploy {0}}" />
+                    <Button Style="{StaticResource SecondaryButton}" Content="Check server" Margin="0,0,8,0" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.CheckServerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            AutomationProperties.Name="{Binding Name, StringFormat=Check server for {0}}" />
+                    <Button Style="{StaticResource SecondaryButton}" Content="Edit" Margin="0,0,8,0" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            AutomationProperties.Name="{Binding Name, StringFormat=Edit {0}}" />
+                    <Button Style="{StaticResource SecondaryButton}" Content="History" Margin="0,0,8,0" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.ShowHistoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            AutomationProperties.Name="{Binding Name, StringFormat=History of {0}}" />
+                    <Button Style="{StaticResource SecondaryButton}" Content="Remove" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            AutomationProperties.Name="{Binding Name, StringFormat=Remove {0}}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+  </Grid>
+</UserControl>

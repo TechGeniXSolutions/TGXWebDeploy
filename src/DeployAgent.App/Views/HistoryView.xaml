@@ -1,0 +1,19 @@
+<UserControl x:Class="DeployAgent.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <DataGrid ItemsSource="{Binding Deployments}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+              AutomationProperties.Name="Deployments">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="*" />
+        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" />
+        <DataGridTextColumn Header="Started" Binding="{Binding Started}" Width="*" />
+        <DataGridTextColumn Header="Duration" Binding="{Binding Duration}" Width="*" />
+        <DataGridTextColumn Header="Windows user" Binding="{Binding User}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBlock Style="{StaticResource Help}" Text="This project has not been deployed yet."
+               HorizontalAlignment="Center" VerticalAlignment="Center"
+               Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+  </Grid>
+</UserControl>

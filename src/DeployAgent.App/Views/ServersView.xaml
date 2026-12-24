@@ -1,0 +1,40 @@
+<UserControl x:Class="DeployAgent.App.Views.ServersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="440"
+                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+      <TextBlock Style="{StaticResource Text}" Text="No servers yet" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,8" />
+      <TextBlock Style="{StaticResource Help}" TextAlignment="Center"
+                 Text="Save a remote server once, with its address and sign-in, and use it in any number of projects. Choose Create to add the first one." />
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ItemsControl ItemsSource="{Binding Servers}" Focusable="False" Margin="0,0,8,0" AutomationProperties.Name="Servers">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource Card}">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                  <Button Style="{StaticResource SecondaryButton}" Content="Check server" Margin="0,0,8,0" CommandParameter="{Binding}"
+                          Command="{Binding DataContext.CheckCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          AutomationProperties.Name="{Binding Name, StringFormat=Check {0}}" />
+                  <Button Style="{StaticResource SecondaryButton}" Content="Edit" Margin="0,0,8,0" CommandParameter="{Binding}"
+                          Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          AutomationProperties.Name="{Binding Name, StringFormat=Edit {0}}" />
+                  <Button Style="{StaticResource SecondaryButton}" Content="Remove" CommandParameter="{Binding}"
+                          Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          AutomationProperties.Name="{Binding Name, StringFormat=Remove {0}}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Style="{StaticResource Text}" Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Style="{StaticResource Text}" Text="{Binding Address}" TextWrapping="Wrap" Margin="0,6,0,2" />
+                  <TextBlock Style="{StaticResource Help}" Text="{Binding Usage}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

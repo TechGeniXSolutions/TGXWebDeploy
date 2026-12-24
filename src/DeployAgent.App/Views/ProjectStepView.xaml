@@ -1,0 +1,34 @@
+<UserControl x:Class="DeployAgent.App.Views.ProjectStepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="24,4,24,0">
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <Label Style="{StaticResource FormLabel}" Content="Project _name" Target="{Binding ElementName=NameBox}" />
+          <TextBox x:Name="NameBox" AutomationProperties.Name="Project name" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
+          <ContentControl Content="{Binding Messages[Name]}" Focusable="False" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitle}" Text="Where to deploy" />
+          <RadioButton Content="Th_is computer" ContentTemplate="{StaticResource AccessKey}" GroupName="Target" IsChecked="{Binding IsLocal}" />
+          <RadioButton Content="A _remote server" ContentTemplate="{StaticResource AccessKey}" GroupName="Target" IsChecked="{Binding IsRemote}" />
+          <StackPanel Margin="0,12,0,0" Visibility="{Binding IsRemote, Converter={StaticResource BoolToVisibility}}">
+            <Label Style="{StaticResource FormLabel}" Content="Ser_ver" Target="{Binding ElementName=ServerBox}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Ne_w server…" ContentTemplate="{StaticResource AccessKey}"
+                      Command="{Binding AddServerCommand}" Margin="8,0,0,0" />
+              <ComboBox x:Name="ServerBox" AutomationProperties.Name="Server" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}"
+                        HorizontalAlignment="Stretch" />
+            </DockPanel>
+            <ContentControl Content="{Binding Messages[SelectedServer]}" Focusable="False" />
+            <TextBlock Style="{StaticResource Help}" Margin="0,4,0,0" Text="Addresses and sign-ins are saved once, on the Servers page." />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

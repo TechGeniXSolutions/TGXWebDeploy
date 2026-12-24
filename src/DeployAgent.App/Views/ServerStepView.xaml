@@ -1,0 +1,12 @@
+<UserControl x:Class="DeployAgent.App.Views.ServerStepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="24,4,16,0">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,8,12">
+      <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Check again" Command="{Binding Server.CheckCommand}" />
+      <TextBlock Style="{StaticResource Help}" VerticalAlignment="Center" Margin="0,0,16,0"
+                 Text="This is what the server needs to run both websites. You can continue and solve open points later." />
+    </DockPanel>
+    <ContentControl Content="{Binding Server}" Focusable="False" />
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,58 @@
+<UserControl x:Class="DeployAgent.App.Views.ServerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Cancel" Command="{Binding CheckCancelCommand}" Margin="16,0,0,0"
+                Visibility="{Binding CheckCommand.IsRunning, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource Text}" Text="{Binding BusyText}" AutomationProperties.LiveSetting="Polite" />
+          <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" IsIndeterminate="{Binding HasNoProgress}" Margin="0,10,0,0"
+                       AutomationProperties.Name="{Binding BusyText}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel Margin="0,0,8,0">
+        <ContentControl Content="{Binding Problem}" Focusable="False" />
+        <ItemsControl ItemsSource="{Binding Results}" Focusable="False" AutomationProperties.Name="Prerequisites">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Card}">
+                <DockPanel>
+                  <TextBlock Style="{StaticResource StateIcon}" Text="{Binding Glyph}" FontSize="20" Margin="0,0,16,0" AutomationProperties.Name="{Binding State}" />
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button Style="{StaticResource SecondaryButton}" Content="Download page" Margin="0,0,8,0" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.OpenDownloadPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Visibility="{Binding HasDownloadPage, Converter={StaticResource BoolToVisibility}}"
+                            ToolTip="{Binding DownloadPage}" AutomationProperties.Name="{Binding Name, StringFormat=Download page for {0}}" />
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding FixText}" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.FixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Visibility="{Binding HasFix, Converter={StaticResource BoolToVisibility}}" />
+                  </StackPanel>
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBlock Style="{StaticResource Text}" Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,12,0" />
+                      <TextBlock Style="{StaticResource StateValue}" Text="{Binding Detail}" TextTrimming="CharacterEllipsis"
+                                 AutomationProperties.Name="{Binding AccessibleText}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding Help}" Margin="0,4,0,0">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Help}">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding Help}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

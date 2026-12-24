@@ -1,0 +1,48 @@
+<v:DialogWindow x:Class="DeployAgent.App.Views.ProjectWizardWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:v="clr-namespace:DeployAgent.App.Views"
+                Style="{StaticResource Dialog}" Title="{Binding Title}" Width="940" Height="790" WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Steps}" Focusable="False" Margin="24,0,24,14" AutomationProperties.Name="Wizard steps">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal" Margin="0,0,13,0">
+            <Border x:Name="Circle" Width="24" Height="24" CornerRadius="12" BorderThickness="1" BorderBrush="{DynamicResource B.TextMuted}" Margin="0,0,6,0">
+              <TextBlock x:Name="Mark" Text="{Binding Number}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource B.TextMuted}" />
+            </Border>
+            <TextBlock x:Name="Label" Text="{Binding Label}" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource B.TextMuted}" AutomationProperties.Name="{Binding AccessibleText}" />
+          </StackPanel>
+          <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsDone}" Value="True">
+              <Setter TargetName="Mark" Property="Text" Value="✓" />
+              <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource B.Success}" />
+              <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource B.Success}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+              <Setter TargetName="Circle" Property="Background" Value="{DynamicResource B.Primary}" />
+              <Setter TargetName="Circle" Property="BorderBrush" Value="{DynamicResource B.Primary}" />
+              <Setter TargetName="Mark" Property="Foreground" Value="{DynamicResource B.OnPrimary}" />
+              <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource B.Text}" />
+              <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+            </DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <DockPanel DockPanel.Dock="Bottom" Margin="24,14,24,20">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button Style="{StaticResource SecondaryButton}" Content="_Save and close" Command="{Binding SaveCommand}" Margin="0,0,8,0"
+                ToolTip="{Binding SaveHelp}" ToolTipService.ShowOnDisabled="True" Visibility="{Binding ShowsSave, Converter={StaticResource BoolToVisibility}}" />
+        <Button Style="{StaticResource SecondaryButton}" Content="_Back" Command="{Binding BackCommand}" MinWidth="80" Margin="0,0,8,0"
+                Visibility="{Binding ShowsBack, Converter={StaticResource BoolToVisibility}}" />
+        <Button Style="{StaticResource PrimaryButton}" Content="{Binding NextText}" IsDefault="True" Command="{Binding NextCommand}" MinWidth="100" Margin="0,0,8,0"
+                Visibility="{Binding ShowsNext, Converter={StaticResource BoolToVisibility}}" />
+        <Button Style="{StaticResource SecondaryButton}" Content="{Binding CancelText}" Command="{Binding CancelCommand}" MinWidth="90" />
+      </StackPanel>
+      <TextBlock Style="{StaticResource Help}" Text="{Binding BlockedReason}" VerticalAlignment="Center" Margin="0,0,16,0" AutomationProperties.LiveSetting="Polite" />
+    </DockPanel>
+    <ContentControl Content="{Binding Content}" Focusable="False" />
+  </DockPanel>
+</v:DialogWindow>

@@ -1,0 +1,88 @@
+<UserControl x:Class="DeployAgent.App.Views.ConnectionStepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DeployAgent.App.ViewModels"
+             xmlns:s="clr-namespace:DeployAgent.App.Services">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="24,4,24,0">
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitle}" Text="How the frontend finds the backend" Margin="0,0,0,4" />
+          <TextBlock Style="{StaticResource Help}" Text="{Binding Recommendation}" Margin="0,0,0,8" />
+
+          <RadioButton Content="Change a _settings file that the frontend loads" ContentTemplate="{StaticResource AccessKey}" GroupName="Strategy" IsChecked="{Binding UsesConfigFile}" />
+          <StackPanel Margin="28,0,0,8" Visibility="{Binding UsesConfigFile, Converter={StaticResource BoolToVisibility}}">
+            <Label Style="{StaticResource FormLabel}" Content="Setting with the backend's address" Target="{Binding ElementName=ConfigBox}" Margin="0,6,0,0" />
+            <ComboBox x:Name="ConfigBox" ItemsSource="{Binding ConfigChoices}" SelectedItem="{Binding SelectedConfig}" HorizontalAlignment="Stretch" AutomationProperties.Name="Setting with the backend's address" />
+            <ContentControl Content="{Binding Messages[ConfigKey]}" Focusable="False" />
+            <Label Style="{StaticResource FormLabel}" Content="Path after the address (optional)" Target="{Binding ElementName=ApiPathBox}" Margin="0,10,0,0" />
+            <TextBox x:Name="ApiPathBox" AutomationProperties.Name="Path after the address" Text="{Binding ApiPath, UpdateSourceTrigger=PropertyChanged}" />
+            <ContentControl Content="{Binding Messages[ApiPath]}" Focusable="False" />
+          </StackPanel>
+
+          <RadioButton Content="_Replace an address that is compiled into the frontend" ContentTemplate="{StaticResource AccessKey}" GroupName="Strategy" IsChecked="{Binding ReplacesAddresses}" />
+          <StackPanel Margin="28,0,0,8" Visibility="{Binding ReplacesAddresses, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{StaticResource Help}" Margin="0,4,0,4" Text="Select only addresses of your backend. The published files stay as they are; only the deployed copy changes." />
+            <ItemsControl ItemsSource="{Binding Origins}" Focusable="False" AutomationProperties.Name="Addresses in the frontend">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="0,2">
+                    <CheckBox Content="{Binding Origin}" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding AccessibleText}" />
+                    <TextBlock Style="{StaticResource Help}" Text="{Binding Detail}" Margin="28,0,0,0" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ContentControl Content="{Binding Messages[Origins]}" Focusable="False" />
+          </StackPanel>
+
+          <RadioButton Content="Let the _web server pass calls on (reverse proxy)" ContentTemplate="{StaticResource AccessKey}" GroupName="Strategy" IsChecked="{Binding UsesProxy}" />
+          <StackPanel Margin="28,0,0,8" Visibility="{Binding UsesProxy, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Style="{StaticResource Help}" Margin="0,4,0,0" Text="For a frontend that calls the backend without a server name. The server needs the IIS module Application Request Routing." />
+            <Label Style="{StaticResource FormLabel}" Content="Path that the frontend calls" Target="{Binding ElementName=ProxyPathBox}" Margin="0,6,0,0" />
+            <TextBox x:Name="ProxyPathBox" AutomationProperties.Name="Path that the frontend calls" Text="{Binding ProxyPath, UpdateSourceTrigger=PropertyChanged}" />
+            <ContentControl Content="{Binding Messages[ProxyPath]}" Focusable="False" />
+            <CheckBox Content="Allow turning on the proxy of the web server" IsChecked="{Binding AllowServerProxy}" Margin="0,10,0,0" />
+            <TextBlock Style="{StaticResource Help}" Margin="0,2,0,0" Text="Needed only if it is still off. This setting applies to all websites on the server." />
+          </StackPanel>
+
+          <RadioButton Content="_Nothing to do, the frontend already has the right address" ContentTemplate="{StaticResource AccessKey}" GroupName="Strategy" IsChecked="{Binding IsAlreadySet}" />
+          <TextBlock Style="{StaticResource Text}" Text="{Binding Result}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Visibility="{Binding NeedsCors, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitle}" Text="Permission for the frontend (CORS)" Margin="0,0,0,4" />
+          <TextBlock Style="{StaticResource Help}">
+            <Run Text="The two websites have different addresses, so browsers ask the backend whether" /> <Run Text="{Binding FrontendUrl, Mode=OneWay}" /> <Run Text="may call it. GenixDeploy gives the backend this address in a setting, which the backend has to read." />
+          </TextBlock>
+          <Label Style="{StaticResource FormLabel}" Content="Setting that receives the _frontend's address" Target="{Binding ElementName=CorsBox}" Margin="0,10,0,0" />
+          <TextBox x:Name="CorsBox" AutomationProperties.Name="Setting that receives the frontend's address" Text="{Binding CorsKey, UpdateSourceTrigger=PropertyChanged}" />
+          <ContentControl Content="{Binding Messages[CorsKey]}" Focusable="False" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource SectionTitle}" Text="Test after the deployment" Margin="0,0,0,4" />
+          <Label Style="{StaticResource FormLabel}" Content="_Health path of the backend (optional)" Target="{Binding ElementName=HealthBox}" Margin="0,4,0,0" />
+          <TextBox x:Name="HealthBox" AutomationProperties.Name="Health path of the backend" Text="{Binding HealthPath, UpdateSourceTrigger=PropertyChanged}" />
+          <ContentControl Content="{Binding Messages[HealthPath]}" Focusable="False" />
+          <TextBlock Style="{StaticResource Help}" Margin="0,4,0,0" Text="For example /health. It must answer without signing in. When this is empty, any answer counts except a server error." />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Visibility="{Binding HasNoClue, Converter={StaticResource BoolToVisibility}}">
+        <StackPanel>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Content="Copy" s:Behaviors.CopyText="{x:Static vm:ConnectionFormViewModel.SampleCode}" />
+            <TextBlock Style="{StaticResource SectionTitle}" Text="Add a settings file to an Angular app" Margin="0" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock Style="{StaticResource Help}" Margin="0,4,0,8" Text="With a settings file, the same build works on every server. Change the app like this, build it, and choose its files again." />
+          <TextBox Text="{x:Static vm:ConnectionFormViewModel.SampleCode}" IsReadOnly="True" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="12" AutomationProperties.Name="Sample code" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,21 @@
+<UserControl x:Class="DeployAgent.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel>
+    <Border Style="{StaticResource Card}">
+      <StackPanel>
+        <Label Content="_Theme" ContentTemplate="{StaticResource AccessKey}" Target="{Binding ElementName=ThemeBox}" Padding="0,0,0,4" />
+        <ComboBox x:Name="ThemeBox" AutomationProperties.Name="Theme" Width="240" HorizontalAlignment="Left" ItemsSource="{Binding Themes}"
+                  SelectedItem="{Binding SelectedTheme}" DisplayMemberPath="Label" />
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource Card}">
+      <StackPanel>
+        <Label Content="_Data folder" ContentTemplate="{StaticResource AccessKey}" Target="{Binding ElementName=FolderBox}" Padding="0,0,0,4" />
+        <TextBox x:Name="FolderBox" AutomationProperties.Name="Data folder" Text="{Binding DataFolder, Mode=OneWay}" IsReadOnly="True" />
+        <TextBlock Style="{StaticResource Help}" Margin="0,8,0,0"
+                   Text="Holds this tool's own database, its backups and log files." />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
